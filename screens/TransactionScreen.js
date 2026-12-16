@@ -57,14 +57,14 @@ export default function TransactionScreen() {
 const styles = StyleSheet.create({
  container: {
  flex: 1,
- backgroundColor: '#f5f3ff', // DIUBAH (sebelumnya #f4f7fb)
+ backgroundColor: '#f5f3ff',
  paddingHorizontal: 20,
  paddingTop: 55,
  },
  title: {
  fontSize: 28,
  fontWeight: '800',
- color: '#2e1065', // DIUBAH (sebelumnya #17324d)
+ color: '#2e1065', 
  },
  subtitle: {
  fontSize: 13,
@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
  transactionType: {
  fontSize: 16,
  fontWeight: '800',
- color: '#2e1065', // DIUBAH (sebelumnya #17324d)
+ color: '#2e1065', 
  },
  transactionDescription: {
  fontSize: 12,
@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
  total: {
  fontSize: 13,
  fontWeight: '700',
- color: '#7c3aed', // DIUBAH (sebelumnya #1769aa)
+ color: '#7c3aed', 
  marginTop: 8,
  },
  infoCard: {
@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
  infoTitle: {
  fontSize: 15,
  fontWeight: '800',
- color: '#2e1065', // DIUBAH (sebelumnya #17324d)
+ color: '#2e1065',
  },
  infoText: {
  fontSize: 13,

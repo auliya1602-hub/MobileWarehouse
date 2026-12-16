@@ -104,7 +104,7 @@ const styles = StyleSheet.create({
  sectionTitle: {
  fontSize: 16,
  fontWeight: '800',
- color: '#2e1065', // DIUBAH (sebelumnya #17324d)
+ color: '#2e1065',
  marginBottom: 15,
  },
  row: {
@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
  value: {
  fontSize: 12,
  fontWeight: '700',
- color: '#2e1065', // DIUBAH (sebelumnya #17324d)
+ color: '#2e1065',
  },
  description: {
  fontSize: 13,
