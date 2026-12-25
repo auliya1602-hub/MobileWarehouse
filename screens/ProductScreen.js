@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from 'react';
 
 import {
@@ -19,33 +20,50 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 const STORAGE_KEY = '@mobile_warehouse_products';
 
 const initialProducts = [
-  { id: '1', code: 'BRG001', name: 'Laptop Lenovo', category: 'Elektronik', stock: 15 },
-  { id: '2', code: 'BRG002', name: 'Keyboard Mechanical', category: 'Aksesoris', stock: 30 },
-  { id: '3', code: 'BRG003', name: 'Mouse Wireless', category: 'Aksesoris', stock: 45 },
-  { id: '4', code: 'BRG004', name: 'Monitor 24 Inch', category: 'Elektronik', stock: 12 },
-  { id: '5', code: 'BRG005', name: 'Printer Epson', category: 'Elektronik', stock: 10 },
-  { id: '6', code: 'BRG006', name: 'Kertas A4', category: 'ATK', stock: 100 },
-  { id: '7', code: 'BRG007', name: 'Pulpen', category: 'ATK', stock: 150 },
-  { id: '8', code: 'BRG008', name: 'Flashdisk 64GB', category: 'Aksesoris', stock: 25 },
-  { id: '9', code: 'BRG009', name: 'Smartphone Samsung', category: 'Elektronik', stock: 25 },
-  { id: '10', code: 'BRG010', name: 'Kamera Canon', category: 'Elektronik', stock: 10 },
-  { id: '11', code: 'BRG011', name: 'Headset Bluetooth', category: 'Aksesoris', stock: 25 },
-  { id: '12', code: 'BRG012', name: 'Buku Tulis', category: 'ATK', stock: 75 },
-  { id: '13', code: 'BRG013', name: 'Stapler', category: 'ATK', stock: 15 }, 
+  { id: '1', code: 'BRG001', name: 'Laptop Lenovo', category: 'Elektronik', stock: 15, location: 'Gudang Utama', minimumStock: 5 },
+  { id: '2', code: 'BRG002', name: 'Keyboard Mechanical', category: 'Aksesoris', stock: 30, location: 'Gudang Utama', minimumStock: 5 },
+  { id: '3', code: 'BRG003', name: 'Mouse Wireless', category: 'Aksesoris', stock: 45, location: 'Gudang Utama', minimumStock: 5 },
+  { id: '4', code: 'BRG004', name: 'Monitor 24 Inch', category: 'Elektronik', stock: 12, location: 'Gudang Utama', minimumStock: 5 },
+  { id: '5', code: 'BRG005', name: 'Printer Epson', category: 'Elektronik', stock: 10, location: 'Gudang Utama', minimumStock: 5 },
+  { id: '6', code: 'BRG006', name: 'Kertas A4', category: 'ATK', stock: 100, location: 'Gudang Utama', minimumStock: 5 },
+  { id: '7', code: 'BRG007', name: 'Pulpen', category: 'ATK', stock: 150, location: 'Gudang Utama', minimumStock: 5 },
+  { id: '8', code: 'BRG008', name: 'Flashdisk 64GB', category: 'Aksesoris', stock: 25, location: 'Gudang Utama', minimumStock: 5 },
+  { id: '9', code: 'BRG009', name: 'Smartphone Samsung', category: 'Elektronik', stock: 25, location: 'Gudang Utama', minimumStock: 5 },
+  { id: '10', code: 'BRG010', name: 'Kamera Canon', category: 'Elektronik', stock: 10, location: 'Gudang Utama', minimumStock: 5 },
+  { id: '11', code: 'BRG011', name: 'Headset Bluetooth', category: 'Aksesoris', stock: 25, location: 'Gudang Utama', minimumStock: 5 },
+  { id: '12', code: 'BRG012', name: 'Buku Tulis', category: 'ATK', stock: 75, location: 'Gudang Utama', minimumStock: 5 },
+  { id: '13', code: 'BRG013', name: 'Stapler', category: 'ATK', stock: 15, location: 'Gudang Utama', minimumStock: 5 },
 ];
 
-// Bonus: filter dan indikator kondisi stok
-const stockFilters = ['Semua', 'Stok Aman', 'Stok Menipis', 'Stok Habis'];
+const stockFilters = [
+  'Semua',
+  'Stok Aman',
+  'Stok Menipis',
+  'Stok Habis',
+];
 
-// Aturan: stok > 20 = Aman, stok 1-20 = Menipis, stok 0 = Habis
-const getStockStatus = (stock) => {
-  if (stock === 0) {
-    return { label: 'Stok Habis', bg: '#fee2e2', color: '#dc2626' };
+const getStockStatus = (stock, minimumStock = 5) => {
+  if (Number(stock) === 0) {
+    return {
+      label: 'Stok Habis',
+      bg: '#fee2e2',
+      color: '#dc2626',
+    };
   }
-  if (stock > 20) {
-    return { label: 'Stok Aman', bg: '#dcfce7', color: '#166534' };
+
+  if (Number(stock) <= Number(minimumStock)) {
+    return {
+      label: 'Stok Menipis',
+      bg: '#fef3c7',
+      color: '#92400e',
+    };
   }
-  return { label: 'Stok Menipis', bg: '#fef3c7', color: '#92400e' };
+
+  return {
+    label: 'Stok Aman',
+    bg: '#dcfce7',
+    color: '#166534',
+  };
 };
 
 export default function ProductScreen() {
@@ -53,12 +71,16 @@ export default function ProductScreen() {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('Semua');
   const [stockFilter, setStockFilter] = useState('Semua');
+
   const [modalVisible, setModalVisible] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
+
   const [code, setCode] = useState('');
   const [name, setName] = useState('');
   const [productCategory, setProductCategory] = useState('Elektronik');
   const [stock, setStock] = useState('');
+  const [location, setLocation] = useState('Gudang Utama');
+  const [minimumStock, setMinimumStock] = useState('5');
 
   useEffect(() => {
     loadProducts();
@@ -70,10 +92,26 @@ export default function ProductScreen() {
 
       if (storedData !== null) {
         const parsedData = JSON.parse(storedData);
-        setProducts(parsedData);
+
+        const migratedData = parsedData.map((item) => ({
+          ...item,
+          location: item.location || 'Gudang Utama',
+          minimumStock: item.minimumStock ?? 5,
+        }));
+
+        setProducts(migratedData);
+
+        await AsyncStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify(migratedData)
+        );
       } else {
         setProducts(initialProducts);
-        await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(initialProducts));
+
+        await AsyncStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify(initialProducts)
+        );
       }
     } catch (error) {
       console.log('Gagal mengambil data:', error);
@@ -83,7 +121,10 @@ export default function ProductScreen() {
 
   const saveProducts = async (data) => {
     try {
-      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      await AsyncStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(data)
+      );
     } catch (error) {
       console.log('Gagal menyimpan data:', error);
       Alert.alert('Error', 'Gagal menyimpan data barang.');
@@ -95,6 +136,8 @@ export default function ProductScreen() {
     setName('');
     setProductCategory('Elektronik');
     setStock('');
+    setLocation('Gudang Utama');
+    setMinimumStock('5');
     setEditingProduct(null);
   };
 
@@ -109,24 +152,43 @@ export default function ProductScreen() {
     setName(product.name);
     setProductCategory(product.category);
     setStock(String(product.stock));
+    setLocation(product.location || 'Gudang Utama');
+    setMinimumStock(String(product.minimumStock ?? 5));
     setModalVisible(true);
   };
 
   const handleSave = async () => {
-    if (code.trim() === '' || name.trim() === '' || stock.trim() === '') {
+    if (
+      code.trim() === '' ||
+      name.trim() === '' ||
+      stock.trim() === '' ||
+      location.trim() === '' ||
+      minimumStock.trim() === ''
+    ) {
       Alert.alert('Validasi', 'Semua field harus diisi.');
       return;
     }
 
     const stockNumber = Number(stock);
 
-    if (isNaN(stockNumber)) {
-      Alert.alert('Validasi', 'Stok harus berupa angka.');
+    if (!Number.isInteger(stockNumber) || stockNumber < 0) {
+      Alert.alert(
+        'Validasi',
+        'Stok harus berupa bilangan bulat 0 atau lebih.'
+      );
       return;
     }
 
-    if (stockNumber < 0) {
-      Alert.alert('Validasi', 'Stok tidak boleh kurang dari 0.');
+    const minimumStockNumber = Number(minimumStock);
+
+    if (
+      !Number.isInteger(minimumStockNumber) ||
+      minimumStockNumber < 0
+    ) {
+      Alert.alert(
+        'Validasi',
+        'Stok minimum harus berupa bilangan bulat 0 atau lebih.'
+      );
       return;
     }
 
@@ -139,8 +201,11 @@ export default function ProductScreen() {
             name: name.trim(),
             category: productCategory,
             stock: stockNumber,
+            location: location.trim(),
+            minimumStock: minimumStockNumber,
           };
         }
+
         return item;
       });
 
@@ -148,12 +213,14 @@ export default function ProductScreen() {
       await saveProducts(updatedProducts);
       setModalVisible(false);
       resetForm();
+
       Alert.alert('Berhasil', 'Data barang berhasil diperbarui.');
       return;
     }
 
     const codeExists = products.some(
-      (item) => item.code.toLowerCase() === code.trim().toLowerCase()
+      (item) =>
+        item.code.toLowerCase() === code.trim().toLowerCase()
     );
 
     if (codeExists) {
@@ -167,6 +234,8 @@ export default function ProductScreen() {
       name: name.trim(),
       category: productCategory,
       stock: stockNumber,
+      location: location.trim(),
+      minimumStock: minimumStockNumber,
     };
 
     const updatedProducts = [...products, newProduct];
@@ -175,6 +244,7 @@ export default function ProductScreen() {
     await saveProducts(updatedProducts);
     setModalVisible(false);
     resetForm();
+
     Alert.alert('Berhasil', 'Barang berhasil ditambahkan.');
   };
 
@@ -183,7 +253,10 @@ export default function ProductScreen() {
       'Hapus Barang',
       `Apakah Anda yakin ingin menghapus ${product.name}?`,
       [
-        { text: 'Batal', style: 'cancel' },
+        {
+          text: 'Batal',
+          style: 'cancel',
+        },
         {
           text: 'Hapus',
           style: 'destructive',
@@ -194,6 +267,7 @@ export default function ProductScreen() {
 
             setProducts(updatedProducts);
             await saveProducts(updatedProducts);
+
             Alert.alert('Berhasil', 'Barang berhasil dihapus.');
           },
         },
@@ -206,7 +280,9 @@ export default function ProductScreen() {
       product.name,
       `Kode Barang : ${product.code}\n` +
       `Kategori    : ${product.category}\n` +
-      `Stok        : ${product.stock}`
+      `Stok        : ${product.stock}\n` +
+      `Stok Minimum: ${product.minimumStock ?? 5}\n` +
+      `Lokasi      : ${product.location || 'Gudang Utama'}`
     );
   };
 
@@ -222,69 +298,92 @@ export default function ProductScreen() {
 
     const matchesStock =
       stockFilter === 'Semua' ||
-      getStockStatus(product.stock).label === stockFilter;
+      getStockStatus(
+        product.stock,
+        product.minimumStock ?? 5
+      ).label === stockFilter;
 
     return matchesSearch && matchesCategory && matchesStock;
   });
 
-  const categories = ['Semua', 'Elektronik', 'Aksesoris', 'ATK'];
+  const categories = [
+    'Semua',
+    'Elektronik',
+    'Aksesoris',
+    'ATK',
+  ];
 
-  const renderProduct = ({ item }) => (
-    <View style={styles.card}>
-      <View style={styles.cardHeader}>
-        <View>
-          <Text style={styles.code}>{item.code}</Text>
-          <Text style={styles.name}>{item.name}</Text>
+  const renderProduct = ({ item }) => {
+    const status = getStockStatus(
+      item.stock,
+      item.minimumStock ?? 5
+    );
+
+    return (
+      <View style={styles.card}>
+        <View style={styles.cardHeader}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.code}>{item.code}</Text>
+            <Text style={styles.name}>{item.name}</Text>
+          </View>
+
+          <View style={styles.stockBox}>
+            <Text style={styles.stockLabel}>Stok</Text>
+            <Text style={styles.stockValue}>{item.stock}</Text>
+          </View>
         </View>
 
-        <View style={styles.stockBox}>
-          <Text style={styles.stockLabel}>Stok</Text>
-          <Text style={styles.stockValue}>{item.stock}</Text>
-        </View>
-      </View>
+        <Text style={styles.categoryText}>{item.category}</Text>
 
-      <Text style={styles.categoryText}>{item.category}</Text>
+        <Text style={styles.infoText}>
+          Lokasi: {item.location || 'Gudang Utama'}
+        </Text>
 
-      <View
-        style={[
-          styles.statusBadge,
-          { backgroundColor: getStockStatus(item.stock).bg },
-        ]}
-      >
-        <Text
+        <Text style={styles.infoText}>
+          Stok minimum: {item.minimumStock ?? 5} unit
+        </Text>
+
+        <View
           style={[
-            styles.statusText,
-            { color: getStockStatus(item.stock).color },
+            styles.statusBadge,
+            { backgroundColor: status.bg },
           ]}
         >
-          {getStockStatus(item.stock).label}
-        </Text>
+          <Text
+            style={[
+              styles.statusText,
+              { color: status.color },
+            ]}
+          >
+            {status.label}
+          </Text>
+        </View>
+
+        <View style={styles.actionRow}>
+          <Pressable
+            style={styles.detailButton}
+            onPress={() => handleDetail(item)}
+          >
+            <Text style={styles.detailText}>Detail</Text>
+          </Pressable>
+
+          <Pressable
+            style={styles.editButton}
+            onPress={() => handleEdit(item)}
+          >
+            <Text style={styles.editText}>Edit</Text>
+          </Pressable>
+
+          <Pressable
+            style={styles.deleteButton}
+            onPress={() => handleDelete(item)}
+          >
+            <Text style={styles.deleteText}>Hapus</Text>
+          </Pressable>
+        </View>
       </View>
-
-      <View style={styles.actionRow}>
-        <Pressable
-          style={styles.detailButton}
-          onPress={() => handleDetail(item)}
-        >
-          <Text style={styles.detailText}>Detail</Text>
-        </Pressable>
-
-        <Pressable
-          style={styles.editButton}
-          onPress={() => handleEdit(item)}
-        >
-          <Text style={styles.editText}>Edit</Text>
-        </Pressable>
-
-        <Pressable
-          style={styles.deleteButton}
-          onPress={() => handleDelete(item)}
-        >
-          <Text style={styles.deleteText}>Hapus</Text>
-        </Pressable>
-      </View>
-    </View>
-  );
+    );
+  };
 
   const renderEmpty = () => (
     <View style={styles.emptyContainer}>
@@ -295,8 +394,7 @@ export default function ProductScreen() {
       </Text>
 
       <Text style={styles.emptyText}>
-        Belum ada barang yang sesuai
-        dengan pencarian atau filter.
+        Belum ada barang yang sesuai dengan pencarian atau filter.
       </Text>
     </View>
   );
@@ -304,12 +402,17 @@ export default function ProductScreen() {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <View>
+        <View style={{ flex: 1 }}>
           <Text style={styles.title}>Data Barang</Text>
-          <Text style={styles.subtitle}>Kelola inventori gudang</Text>
+          <Text style={styles.subtitle}>
+            Kelola inventori gudang
+          </Text>
         </View>
 
-        <Pressable style={styles.addButton} onPress={handleAdd}>
+        <Pressable
+          style={styles.addButton}
+          onPress={handleAdd}
+        >
           <Text style={styles.addButtonText}>+ Tambah</Text>
         </Pressable>
       </View>
@@ -321,6 +424,7 @@ export default function ProductScreen() {
         onChangeText={setSearch}
       />
 
+      {}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -339,7 +443,8 @@ export default function ProductScreen() {
             <Text
               style={[
                 styles.categoryButtonText,
-                category === item && styles.categoryButtonTextActive,
+                category === item &&
+                  styles.categoryButtonTextActive,
               ]}
             >
               {item}
@@ -348,6 +453,7 @@ export default function ProductScreen() {
         ))}
       </ScrollView>
 
+      {}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -366,7 +472,8 @@ export default function ProductScreen() {
             <Text
               style={[
                 styles.categoryButtonText,
-                stockFilter === item && styles.categoryButtonTextActive,
+                stockFilter === item &&
+                  styles.categoryButtonTextActive,
               ]}
             >
               {item}
@@ -392,12 +499,14 @@ export default function ProductScreen() {
         }
       />
 
+      {}
       <Modal
         visible={modalVisible}
         animationType="slide"
         transparent
         onRequestClose={() => {
           setModalVisible(false);
+          resetForm();
         }}
       >
         <KeyboardAvoidingView
@@ -424,7 +533,7 @@ export default function ProductScreen() {
               <Text style={styles.label}>Kode Barang</Text>
               <TextInput
                 style={styles.input}
-                placeholder="Contoh: BRG009"
+                placeholder="Contoh: BRG014"
                 value={code}
                 onChangeText={setCode}
                 autoCapitalize="characters"
@@ -433,7 +542,7 @@ export default function ProductScreen() {
               <Text style={styles.label}>Nama Barang</Text>
               <TextInput
                 style={styles.input}
-                placeholder="Contoh: Smartphone Samsung"
+                placeholder="Contoh: Mouse Gaming"
                 value={name}
                 onChangeText={setName}
               />
@@ -473,9 +582,31 @@ export default function ProductScreen() {
                 keyboardType="numeric"
               />
 
-              <Pressable style={styles.saveButton} onPress={handleSave}>
+              <Text style={styles.label}>Lokasi Gudang</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="Contoh: Rak A1 atau Gudang Utama"
+                value={location}
+                onChangeText={setLocation}
+              />
+
+              <Text style={styles.label}>Stok Minimum</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="Contoh: 5"
+                value={minimumStock}
+                onChangeText={setMinimumStock}
+                keyboardType="numeric"
+              />
+
+              <Pressable
+                style={styles.saveButton}
+                onPress={handleSave}
+              >
                 <Text style={styles.saveButtonText}>
-                  {editingProduct ? 'Simpan Perubahan' : 'Tambah Barang'}
+                  {editingProduct
+                    ? 'Simpan Perubahan'
+                    : 'Tambah Barang'}
                 </Text>
               </Pressable>
 
@@ -626,6 +757,12 @@ const styles = StyleSheet.create({
     color: '#6b7280',
     fontSize: 12,
     marginTop: 8,
+  },
+
+  infoText: {
+    color: '#6b7280',
+    fontSize: 12,
+    marginTop: 5,
   },
 
   statusBadge: {
